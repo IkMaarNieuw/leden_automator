@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JD Leden Manager</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f0f2f5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        background-color: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        width: 90%;
+        max-width: 850px;
+        text-align: center;
+      }
+
+      h1 {
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 30px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+        text-align: left;
+      }
+      .input-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #34495e;
+        font-size: 16px;
+      }
+      .input-group input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+      }
+      .input-group input:focus {
+        border-color: #3498db;
+        outline: none;
+      }
+
+      .btn-container {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 30px;
+      }
+
+      button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.1s, filter 0.2s;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background-color: #e3f2fd;
+        color: #1565c0;
+      }
+      .btn-primary:hover {
+        background-color: #bbdefb;
+      }
+
+      .btn-google {
+        background-color: #fff9c4;
+        color: #f57f17;
+      }
+      .btn-google:hover {
+        background-color: #fff59d;
+      }
+
+      .btn-success {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+      }
+      .btn-success:hover {
+        background-color: #c8e6c9;
+      }
+
+      .btn-action {
+        background-color: #2196f3;
+        color: white;
+        width: 100%;
+        margin-top: 15px;
+        padding: 15px;
+        font-size: 18px;
+      }
+      .btn-action:hover {
+        background-color: #1976d2;
+      }
+
+      .btn-nav {
+        background-color: #eeeeee;
+        font-size: 20px;
+        padding: 10px 25px;
+        color: #333;
+      }
+      .btn-nav:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 1px solid #bbb;
+        color: #666;
+      }
+      .btn-settings {
+        background: #f3e5f5;
+        color: #7b1fa2;
+        font-size: 14px;
+        padding: 8px 15px;
+      }
+
+      /* Generator UI */
+      #contact-header {
+        margin-bottom: 20px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+      }
+      .contact-info {
+        font-size: 22px;
+        font-weight: 700;
+        color: #2c3e50;
+      }
+      .sub-info {
+        font-size: 16px;
+        color: #7f8c8d;
+        margin-top: 5px;
+      }
+
+      textarea {
+        width: 100%;
+        height: 180px;
+        font-size: 16px;
+        font-family: "Segoe UI", sans-serif;
+        padding: 15px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        resize: vertical;
+        box-sizing: border-box;
+      }
+
+      #settings-area {
+        background: #f9f9f9;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        text-align: left;
+        display: none;
+      }
+      #settings-area.show {
+        display: block;
+        animation: fadeIn 0.3s;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .helper-text {
+        font-size: 13px;
+        color: #666;
+        margin-top: 5px;
+      }
+      .counter {
+        margin-top: 20px;
+        color: #888;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="input-view">
+        <h1>Nieuwe Leden Invoeren</h1>
+
+        <div class="input-group">
+          <label style="color: #1565c0">Volledige Naam (Kopieer & Plak):</label>
+          <input
+            type="text"
+            id="full-name"
+            placeholder="Bijv: Jan Willem de Vries"
+            onkeyup="splitName()"
+          />
+        </div>
+
+        <div style="display: flex; gap: 15px">
+          <div class="input-group" style="flex: 1">
+            <label>Voornaam:</label>
+            <input type="text" id="first-name" />
+          </div>
+          <div class="input-group" style="flex: 1">
+            <label>Achternaam:</label>
+            <input type="text" id="last-name" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Telefoonnummer:</label>
+          <input
+            type="text"
+            id="phone"
+            placeholder="PAS OP: Alleen Nationbuilder format zoals: +31-6-12345678"
+          />
+        </div>
+
+        <div class="btn-container">
+          <button class="btn-primary" onclick="addMember()">
+            Toevoegen & Volgende (Enter)
+          </button>
+          <button
+            class="btn-google"
+            onclick="window.open('https://contacts.google.com', '_blank')"
+          >
+            Open Google Contacts ↗
+          </button>
+        </div>
+
+        <br />
+        <button
+          class="btn-success"
+          style="width: 100%; font-size: 18px"
+          onclick="goToGenerator()"
+        >
+          Klaar / Naar Generator ->
+        </button>
+
+        <div
+          style="
+            margin-top: 40px;
+            border-top: 1px dashed #ccc;
+            padding-top: 20px;
+          "
+        >
+          <p style="color: #666; margin-bottom: 10px">
+            Of ga verder met een bestaand bestand:
+          </p>
+          <input
+            type="file"
+            id="csv-upload"
+            accept=".csv"
+            onchange="handleFileUpload(this)"
+          />
+        </div>
+
+        <div class="counter" id="session-counter">
+          Nieuwe leden deze sessie: 0
+        </div>
+      </div>
+
+      <div id="generator-view" class="hidden">
+        <div id="settings-area">
+          <label style="font-weight: bold">Pas bericht sjabloon aan:</label>
+          <textarea
+            id="template-editor"
+            style="height: 100px; margin-top: 5px"
+          ></textarea>
+          <div class="helper-text">
+            Gebruik <b>{voornaam}</b> op de plek waar de naam moet komen.
+          </div>
+          <div style="text-align: right; margin-top: 10px">
+            <button class="btn-primary" onclick="saveTemplate()">
+              Opslaan & Sluiten
+            </button>
+          </div>
+        </div>
+
+        <h1>Berichten Generator</h1>
+
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+          "
+        >
+          <button class="btn-outline" onclick="showInputView()">
+            &lt; Terug naar invoer
+          </button>
+          <button class="btn-settings" onclick="toggleSettings()">
+            ⚙️ Pas bericht aan
+          </button>
+        </div>
+
+        <div id="contact-header">
+          <div class="contact-info" id="display-name">Laden...</div>
+          <div class="sub-info" id="display-phone">...</div>
+        </div>
+
+        <textarea id="message-display"></textarea>
+
+        <div class="btn-container">
+          <button class="btn-nav" id="prev-btn" onclick="prevContact()">
+            &lt;- Vorige
+          </button>
+          <button class="btn-nav" id="next-btn" onclick="nextContact()">
+            Volgende -&gt;
+          </button>
+        </div>
+
+        <button class="btn-action" onclick="copyMessage()">
+          📋 Kopieer Bericht (Ctrl+C)
+        </button>
+
+        <div style="margin-top: 30px">
+          <button class="btn-success" onclick="downloadCSV()">
+            Download CSV voor Google Contacts 📥
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let members = [];
+      let currentIndex = 0;
+      let sessionCount = 0;
+
+      const DEFAULT_TEMPLATE =
+        "Hey {voornaam}, [Jouw Naam] hier van de Jonge Democraten! Superfijn dat je lid bent!\n\nHier is een uitnodiging voor onze groepsapp!\nEn heb je binnenkort tijd voor een kennismakingsgesprek?\n\nHoor graag van je :)";
+
+      function getTemplate() {
+        return localStorage.getItem("jd_message_template") || DEFAULT_TEMPLATE;
+      }
+
+      function toggleSettings() {
+        const area = document.getElementById("settings-area");
+        const editor = document.getElementById("template-editor");
+
+        if (area.classList.contains("show")) {
+          area.classList.remove("show");
+          setTimeout(() => (area.style.display = "none"), 300); // Wacht op animatie
+        } else {
+          area.style.display = "block";
+          editor.value = getTemplate(); // Laad huidige template
+          setTimeout(() => area.classList.add("show"), 10);
+        }
+      }
+
+      function saveTemplate() {
+        const newText = document.getElementById("template-editor").value;
+        localStorage.setItem("jd_message_template", newText);
+        toggleSettings(); // Sluit menu
+        updateDisplay(); // Ververs bericht direct
+        alert("Sjabloon opgeslagen!");
+      }
+
+      function splitName() {
+        const fullName = document.getElementById("full-name").value.trim();
+        if (!fullName) return;
+
+        const parts = fullName.split(" ");
+        const first = parts[0];
+        const last = parts.slice(1).join(" ");
+
+        document.getElementById("first-name").value = first;
+        document.getElementById("last-name").value = last;
+      }
+
+      function normalizePhone(phone) {
+        if (!phone) return { formatted: "", valid: true };
+        let digits = phone.replace(/\D/g, "");
+        let normalized = null;
+
+        if (digits.startsWith("316") && digits.length === 11)
+          normalized = "06" + digits.substring(3);
+        else if (digits.startsWith("00316") && digits.length === 13)
+          normalized = "06" + digits.substring(5);
+        else if (digits.startsWith("06") && digits.length === 10)
+          normalized = digits;
+
+        if (normalized)
+          return {
+            formatted:
+              normalized.substring(0, 2) + " " + normalized.substring(2),
+            valid: true,
+          };
+        return { formatted: phone, valid: false };
+      }
+
+      function addMember() {
+        const fName = document.getElementById("first-name").value.trim();
+        const lName = document.getElementById("last-name").value.trim();
+        const phoneRaw = document.getElementById("phone").value.trim();
+
+        if (!fName) {
+          alert("Voornaam is verplicht!");
+          return;
+        }
+
+        const phoneCheck = normalizePhone(phoneRaw);
+        let finalPhone = phoneCheck.formatted;
+
+        if (!phoneCheck.valid && phoneRaw !== "") {
+          if (
+            !confirm(
+              `Het nummer '${phoneRaw}' lijkt geen NL mobiel nummer. Toch opslaan?`
+            )
+          )
+            return;
+          finalPhone = phoneRaw;
+        }
+
+        members.push({
+          "First Name": fName,
+          "Last Name": lName,
+          "Phone 1 - Value": finalPhone,
+          "Phone 1 - Label": "Mobile",
+        });
+
+        sessionCount++;
+        document.getElementById(
+          "session-counter"
+        ).innerText = `Nieuwe leden deze sessie: ${sessionCount}`;
+
+        document.getElementById("full-name").value = "";
+        document.getElementById("first-name").value = "";
+        document.getElementById("last-name").value = "";
+        document.getElementById("phone").value = "";
+        document.getElementById("full-name").focus();
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (
+          document.getElementById("input-view").classList.contains("hidden")
+        ) {
+          if (e.key === "ArrowRight") nextContact();
+          if (e.key === "ArrowLeft") prevContact();
+        } else {
+          if (e.key === "Enter") {
+            const active = document.activeElement;
+            if (active.id === "full-name" || active.id === "last-name")
+              document.getElementById("phone").focus();
+            else if (active.id === "first-name")
+              document.getElementById("last-name").focus();
+            else if (active.id === "phone") addMember();
+          }
+        }
+      });
+
+      function showInputView() {
+        document.getElementById("generator-view").classList.add("hidden");
+        document.getElementById("input-view").classList.remove("hidden");
+      }
+
+      function goToGenerator() {
+        if (members.length === 0) {
+          alert("Voer eerst leden in of upload een bestand.");
+          return;
+        }
+        updateDisplay();
+        document.getElementById("input-view").classList.add("hidden");
+        document.getElementById("generator-view").classList.remove("hidden");
+      }
+
+      function updateDisplay() {
+        if (members.length === 0) return;
+
+        const member = members[currentIndex];
+        const firstName = member["First Name"] || "";
+        const lastName = member["Last Name"] || "";
+        const phone = member["Phone 1 - Value"] || "Geen nummer";
+
+        document.getElementById(
+          "display-name"
+        ).innerText = `Contact: ${firstName} ${lastName} (${currentIndex + 1}/${
+          members.length
+        })`;
+        document.getElementById("display-phone").innerText = `Tel: ${phone}`;
+
+        let template = getTemplate();
+        template = template
+          .replace(/{voornaam}/gi, firstName)
+          .replace(/{first_name}/gi, firstName);
+
+        document.getElementById("message-display").value = template;
+
+        document.getElementById("prev-btn").disabled = currentIndex === 0;
+        document.getElementById("next-btn").disabled =
+          currentIndex === members.length - 1;
+      }
+
+      function nextContact() {
+        if (currentIndex < members.length - 1) {
+          currentIndex++;
+          updateDisplay();
+        }
+      }
+      function prevContact() {
+        if (currentIndex > 0) {
+          currentIndex--;
+          updateDisplay();
+        }
+      }
+
+      function copyMessage() {
+        const text = document.getElementById("message-display").value;
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = document.querySelector(".btn-action");
+          const oldText = btn.innerText;
+          btn.innerText = "✅ Gekopieerd!";
+          btn.style.backgroundColor = "#4caf50";
+          setTimeout(() => {
+            btn.innerText = oldText;
+            btn.style.backgroundColor = "#2196f3";
+          }, 1500);
+        });
+      }
+
+      function handleFileUpload(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const text = e.target.result;
+          const lines = text.split("\n");
+          const headers = lines[0].split(",").map((h) => h.trim());
+
+          const idxFirst = headers.indexOf("First Name");
+          const idxLast = headers.indexOf("Last Name");
+          const idxPhone = headers.findIndex((h) =>
+            h.includes("Phone 1 - Value")
+          );
+
+          if (idxFirst === -1) {
+            alert("CSV mist 'First Name' kolom.");
+            return;
+          }
+
+          for (let i = 1; i < lines.length; i++) {
+            if (!lines[i].trim()) continue;
+            const row = lines[i].split(",");
+            if (row.length > idxFirst) {
+              members.push({
+                "First Name": row[idxFirst] || "",
+                "Last Name": idxLast > -1 ? row[idxLast] : "",
+                "Phone 1 - Value": idxPhone > -1 ? row[idxPhone] : "",
+              });
+            }
+          }
+          alert(`${members.length} contacten geladen!`);
+        };
+        reader.readAsText(file);
+      }
+
+      function downloadCSV() {
+        const headers = [
+          "Name Prefix",
+          "First Name",
+          "Middle Name",
+          "Last Name",
+          "Phonetic First Name",
+          "Phonetic Middle Name",
+          "Phonetic Last Name",
+          "Nickname",
+          "File As",
+          "E-mail 1 - Label",
+          "E-mail 1 - Value",
+          "Phone 1 - Label",
+          "Phone 1 - Value",
+        ];
+
+        let csvContent = headers.join(",") + "\n";
+
+        members.forEach((m) => {
+          let row = headers.map((h) => m[h] || "");
+          csvContent += row.join(",") + "\n";
+        });
+
+        const blob = new Blob([csvContent], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", "Google_Contacts_Import.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    </script>
+  </body>
+</html>
